@@ -49,6 +49,7 @@ class TomatoPublisher:
         self.page = self.browser.new_page()
         self.page.goto(url)
         print(f"已打开番茄作者后台：{url}")
+        print("正在等待登录...")
     
     def wait_for_login(self, timeout: int = 300000):
         """
@@ -67,6 +68,7 @@ class TomatoPublisher:
             time.sleep(2)  # 等待页面稳定
         except Exception as e:
             print(f"等待登录超时或失败：{e}")
+            print("请检查网络连接或重新登录")
             raise
     
     def publish_chapter(self, chapter: Chapter, wait_for_confirm: bool = True):
@@ -84,24 +86,24 @@ class TomatoPublisher:
             print("  → 点击新建章节...")
             self.page.click(self.SELECTORS['new_chapter_btn'])
             time.sleep(2)
-            
+
             # 2. 填写章节标题
             print(f"  → 填写标题：{chapter.title}")
             self.page.fill(self.SELECTORS['chapter_title_input'], chapter.title)
             time.sleep(1)
-            
+
             # 3. 填写章节正文
             print(f"  → 填写正文（{len(chapter.content)} 字符）...")
             self.page.fill(self.SELECTORS['chapter_content_textarea'], chapter.content)
             time.sleep(1)
-            
+
             # 4. 选择定时发布
             if chapter.publish_time:
                 print(f"  → 设置定时发布：{chapter.publish_time}")
                 self.page.click(self.SELECTORS['scheduled_publish_radio'])
                 time.sleep(1)
-                
-                # 5. 填写发布时间（格式：2024-01-15T07:00）
+
+                # 5. 填写发布时间
                 datetime_str = chapter.publish_time.strftime("%Y-%m-%dT%H:%M")
                 self.page.fill(self.SELECTORS['datetime_input'], datetime_str)
                 time.sleep(1)
@@ -110,12 +112,12 @@ class TomatoPublisher:
             if wait_for_confirm:
                 print("\n⏸️  请在浏览器中检查章节内容，确认无误后按回车继续...")
                 input("按回车键继续发布...")
-            
+
             # 7. 点击发布按钮
             print("  → 点击发布...")
             self.page.click(self.SELECTORS['publish_btn'])
             time.sleep(2)
-            
+
             # 8. 可能需要二次确认
             try:
                 self.page.click(self.SELECTORS['confirm_btn'], timeout=3000)
@@ -124,9 +126,10 @@ class TomatoPublisher:
                 pass  # 没有确认按钮，忽略
             
             print(f"✅ 第 {chapter.index} 章发布成功！")
-            
+
         except Exception as e:
             print(f"❌ 第 {chapter.index} 章发布失败：{e}")
+            print("请检查网络连接或页面是否正常")
             raise
     
     def publish_all(self, chapters: List[Chapter], wait_for_confirm: bool = True):
@@ -146,12 +149,14 @@ class TomatoPublisher:
                 self.publish_chapter(chapter, wait_for_confirm)
             except Exception as e:
                 print(f"发布过程中出错，已停止。错误：{e}")
+                print(f"已成功发布 {i-1} 章")
                 break
-            
+
             # 章节间延迟
             if i < total:
+                print("  → 等待 3 秒后继续下一章...")
                 time.sleep(3)
-        
+
         print(f"\n🎉 全部完成！成功发布 {total} 章")
     
     def close(self):

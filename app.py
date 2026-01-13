@@ -28,7 +28,8 @@ st.header("📁 第一步：上传 docx 文件")
 uploaded_files = st.file_uploader(
     "支持上传多个文件，每个文件可以是单章节或多章节",
     type=['docx'],
-    accept_multiple_files=True
+    accept_multiple_files=True,
+    help="选择一个或多个 .docx 文件，支持批量上传"
 )
 
 if uploaded_files:
@@ -60,7 +61,8 @@ if st.session_state.chapters:
         start_date = st.date_input(
             "起始发布日期",
             value=datetime.now().date() + timedelta(days=1),
-            min_value=datetime.now().date()
+            min_value=datetime.now().date(),
+            help="选择章节开始发布的日期"
         )
     
     with col2:
@@ -77,7 +79,8 @@ if st.session_state.chapters:
         selected_times = st.multiselect(
             "选择发布时间点",
             options=time_options,
-            default=default_times
+            default=default_times,
+            help="选择每天发布章节的时间点，可多选"
         )
     
     if selected_times:
@@ -121,7 +124,7 @@ if st.session_state.chapters:
             wait_confirm = st.checkbox("每章发布前等待确认", value=True)
         
         with col2:
-            slow_mo = st.slider("操作延迟（毫秒）", 100, 1000, 300, 50)
+            slow_mo = st.slider("操作延迟（毫秒）", 100, 1000, 300, 50, help="设置浏览器操作的速度，值越大越慢但更安全")
         
         if st.button("🚀 开始发布", type="primary", use_container_width=True):
             st.info("📢 程序正在后台运行，请查看浏览器和控制台...")
